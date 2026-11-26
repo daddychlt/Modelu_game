@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "231715413904",
+    "firebase_url": "https://myapp-30875-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "myapp-30875",
+    "storage_bucket": "myapp-30875.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:231715413904:android:d45131957b462ac4fb1d15",
+        "android_client_info": {
+          "package_name": "com.example.modelu_game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAL6pBJN25zc0pH7fSqeQYNA_Byd1gmzq0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

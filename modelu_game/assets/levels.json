@@ -1,0 +1,107 @@
+[
+  {
+    "id": 1,
+    "word": "CHAPEAU",
+    "indices": ["Chat", "Pot"],
+    "image_names": ["cat", "pot"],
+    "available_letters": ["C", "H", "A", "P", "E", "A", "U", "I", "T", "R"]
+  },
+  {
+    "id": 2,
+    "word": "SOURIRE",
+    "indices": ["Souris", "Rire"],
+    "image_names": ["mouse", "laugh"],
+    "available_letters": ["S", "O", "U", "R", "I", "R", "E", "T", "N", "A"]
+  },
+  {
+    "id": 3,
+    "word": "PINCEAU",
+    "indices": ["Pain", "Seau"],
+    "image_names": ["bread", "bucket"],
+    "available_letters": ["P", "I", "N", "C", "E", "A", "U", "T", "O", "L"]
+  },
+  {
+    "id": 4,
+    "word": "VERNIS",
+    "indices": ["Ver", "Nid"],
+    "image_names": ["glass", "nest"],
+    "available_letters": ["V", "E", "R", "N", "I", "S", "T", "L", "A"]
+  },
+  {
+    "id": 5,
+    "word": "MAIN DANS LA MAIN",
+    "indices": ["Main", "Dans", "Main"],
+    "image_names": ["hand", "in", "hand"],
+    "available_letters": ["M", "A", "I", "N", " ", "D", "A", "N", "S", " ", "L", "A", " ", "M", "A", "I", "N", "E", "T", "O", "U", "R"]
+  },
+  {
+    "id": 6,
+    "word": "BATEAU",
+    "indices": ["Bat", "Eau"],
+    "image_names": ["bat", "water"],
+    "available_letters": ["B", "A", "T", "E", "A", "U", "R", "S", "O", "I"]
+  },
+  {
+    "id": 7,
+    "word": "RESEAU",
+    "indices": ["Raie", "Seau"],
+    "image_names": ["ray", "bucket"],
+    "available_letters": ["R", "E", "S", "E", "A", "U", "T", "I", "P", "L"]
+  },
+  {
+    "id": 8,
+    "word": "POISSON",
+    "indices": ["Poids", "Son"],
+    "image_names": ["weight", "sound"],
+    "available_letters": ["P", "O", "I", "S", "S", "O", "N", "E", "A", "R"]
+  },
+  {
+    "id": 9,
+    "word": "ELLE FAIT SEMBLANT",
+    "indices": ["L", "Fée", "100", "Banc"],
+    "image_names": ["letter_l", "fairy", "number_100", "bench"],
+    "available_letters": ["E", "L", "L", "E", " ", "F", "A", "I", "T", " ", "S", "E", "M", "B", "L", "A", "N", "T", "O", "U", "R", "C"]
+  },
+  {
+    "id": 10,
+    "word": "CHATEAU FORT",
+    "indices": ["Chat", "T", "O", "Fort"],
+    "image_names": ["cat", "letter_t", "letter_o", "fortress"],
+    "available_letters": ["C", "H", "A", "T", "E", "A", "U", " ", "F", "O", "R", "T", "I", "N", "S"]
+  },
+  {
+    "id": 11,
+    "word": "MANDOLINE",
+    "indices": ["M dans O", "Lit", "N"],
+    "image_names": ["m_in_o", "bed", "letter_n"],
+    "available_letters": ["M", "A", "N", "D", "O", "L", "I", "N", "E", "T", "R", "S"]
+  },
+  {
+    "id": 12,
+    "word": "ARROSOIR",
+    "indices": ["A", "Rose", "Oie", "R"],
+    "image_names": ["letter_a", "rose", "goose", "letter_r"],
+    "available_letters": ["A", "R", "R", "O", "S", "O", "I", "R", "T", "E", "L", "U"]
+  },
+  {
+    "id": 13,
+    "word": "PATROUILLE",
+    "indices": ["Pas", "Trou", "Œil"],
+    "image_names": ["footprint", "hole", "eye"],
+    "available_letters": ["P", "A", "T", "R", "O", "U", "I", "L", "L", "E", "S", "N", "M", "C"]
+  },
+  {
+    "id": 14,
+    "word": "LA GUERRE DES ETOILES",
+    "indices": ["Guerre", "Dés", "Étoiles"],
+    "image_names": ["war", "dice", "stars"],
+    "available_letters": ["L", "A", " ", "G", "U", "E", "R", "R", "E", " ", "D", "E", "S", " ", "E", "T", "O", "I", "L", "E", "S", "T", "R"]
+  },
+  {
+    "id": 15,
+    "word": "SAUCISSON",
+    "indices": ["Sot", "6", "Thon"],
+    "image_names": ["fool", "number_6", "tuna"],
+    "available_letters": ["S", "A", "U", "C", "I", "S", "S", "O", "N", "T", "E", "L"]
+  }
+]

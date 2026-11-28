@@ -8,10 +8,10 @@
   },
   {
     "id": 2,
-    "word": "SOURIRE",
-    "indices": ["Souris", "Rire"],
+    "word": "CITRON",
+    "indices": ["Scie", "Tronc"],
     "image_names": ["mouse", "laugh"],
-    "available_letters": ["S", "O", "U", "R", "I", "R", "E", "T", "N", "A"]
+    "available_letters": ["C", "I", "T", "R", "O", "N", "E", "T", "N", "A"]
   },
   {
     "id": 3,
@@ -22,17 +22,17 @@
   },
   {
     "id": 4,
-    "word": "VERNIS",
-    "indices": ["Ver", "Nid"],
+    "word": "RADEAU",
+    "indices": ["Rat", "Dot"],
     "image_names": ["glass", "nest"],
-    "available_letters": ["V", "E", "R", "N", "I", "S", "T", "L", "A"]
+    "available_letters": ["R", "A", "D", "E", "A", "U", "T", "L", "A"]
   },
   {
     "id": 5,
-    "word": "MAIN DANS LA MAIN",
-    "indices": ["Main", "Dans", "Main"],
-    "image_names": ["hand", "in", "hand"],
-    "available_letters": ["M", "A", "I", "N", " ", "D", "A", "N", "S", " ", "L", "A", " ", "M", "A", "I", "N", "E", "T", "O", "U", "R"]
+    "word": "PORTEFEUILLE",
+    "indices": ["Porte", "Feuille"],
+    "image_names": ["hand", "leaf", "hand"],
+    "available_letters": ["P", "O", "R", "T", "E", "F", "E", "U", "I", "L", "L", "E", "O", "M"]
   },
   {
     "id": 6,
@@ -57,10 +57,10 @@
   },
   {
     "id": 9,
-    "word": "ELLE FAIT SEMBLANT",
-    "indices": ["L", "Fée", "100", "Banc"],
+    "word": "SANTÉ",
+    "indices": ["Cent", "Thé"],
     "image_names": ["letter_l", "fairy", "number_100", "bench"],
-    "available_letters": ["E", "L", "L", "E", " ", "F", "A", "I", "T", " ", "S", "E", "M", "B", "L", "A", "N", "T", "O", "U", "R", "C"]
+    "available_letters": ["S", "A", "N", "T", "E", "F", "A", "I", "T", "O", "S", "E", "M", "B"]
   },
   {
     "id": 10,
@@ -71,17 +71,17 @@
   },
   {
     "id": 11,
-    "word": "MANDOLINE",
-    "indices": ["M dans O", "Lit", "N"],
-    "image_names": ["m_in_o", "bed", "letter_n"],
-    "available_letters": ["M", "A", "N", "D", "O", "L", "I", "N", "E", "T", "R", "S"]
+    "word": "ORAGE",
+    "indices": ["Eau", "Rage"],
+    "image_names": ["water", "anger"],
+    "available_letters": ["O", "R", "A", "G", "E", "L", "I", "N", "E", "T", "R", "S", "A", "U"]
   },
   {
     "id": 12,
-    "word": "ARROSOIR",
-    "indices": ["A", "Rose", "Oie", "R"],
+    "word": "MERCI",
+    "indices": ["Mer", "C"],
     "image_names": ["letter_a", "rose", "goose", "letter_r"],
-    "available_letters": ["A", "R", "R", "O", "S", "O", "I", "R", "T", "E", "L", "U"]
+    "available_letters": ["M", "E", "R", "C", "I", "O", "I", "R", "T", "E", "L", "U", "S", "A"]
   },
   {
     "id": 13,
@@ -92,10 +92,10 @@
   },
   {
     "id": 14,
-    "word": "LA GUERRE DES ETOILES",
-    "indices": ["Guerre", "Dés", "Étoiles"],
+    "word": "DEMAIN",
+    "indices": ["Deux", "Main"],
     "image_names": ["war", "dice", "stars"],
-    "available_letters": ["L", "A", " ", "G", "U", "E", "R", "R", "E", " ", "D", "E", "S", " ", "E", "T", "O", "I", "L", "E", "S", "T", "R"]
+    "available_letters": ["D", "E", "M", "A", "I", "N", "R", "R", "E", "Y", "D", "E", "S", "T"]
   },
   {
     "id": 15,

@@ -98,7 +98,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   Future<void> _onLoadLevel(LoadLevel event, Emitter<GameState> emit) async {
     emit(state.copyWith(status: GameStatus.loading));
     try {
-      final String response = await rootBundle.loadString('assets/levels.json');
+      final String response = await rootBundle.loadString('assets/levels/world_$worldId.json');
       final List<dynamic> data = json.decode(response);
       
       final levelJson = data.firstWhere(
@@ -109,18 +109,27 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       final level = Level.fromJson(levelJson);
       final isReplay = UserRepository.isLevelCompleted(worldId, event.levelId);
 
+      // 👇 MODIFICATION ICI : On pré-remplit les espaces
+      final initialInput = List<String?>.generate(
+        level.word.length,
+        (i) => level.word[i] == ' ' ? ' ' : null,
+      );
+
       emit(state.copyWith(
         status: GameStatus.playing,
         currentLevel: level,
-        currentInput: List<String?>.filled(level.word.length, null),
+        currentInput: initialInput, // 👈 Utilisation de initialInput
         currentInputKeyIndex: List<int?>.filled(level.word.length, null), 
         usedKeyboardKeys: List<bool>.filled(level.availableLetters.length, false),
-        disabledKeys: List<bool>.filled(level.availableLetters.length, false), // 👈 CORRIGÉ
+        disabledKeys: List<bool>.filled(level.availableLetters.length, false),
         faultPoints: 0,
         isReplay: isReplay,
       ));
     } catch (e) {
-      emit(state.copyWith(status: GameStatus.error, errorMessage: e.toString()));
+      emit(state.copyWith(
+        status: GameStatus.error, 
+        errorMessage: "Impossible de charger le monde $worldId : $e",
+      ));
     }
   }
 
@@ -176,6 +185,10 @@ class GameBloc extends Bloc<GameEvent, GameState> {
 
   void _onClearLetterTapped(ClearLetterTapped event, Emitter<GameState> emit) {
     if (state.status != GameStatus.playing) return;
+    
+    // 👇 MODIFICATION ICI : On ne peut pas effacer un espace
+    if (state.currentLevel!.word[event.index] == ' ') return;
+
     if (state.currentInput[event.index] != null) {
       final currentInput = List<String?>.from(state.currentInput);
       final currentInputKeyIndex = List<int?>.from(state.currentInputKeyIndex);

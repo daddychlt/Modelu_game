@@ -4,23 +4,20 @@ import '../theme/app_theme.dart';
 
 class VictoryModal extends StatelessWidget {
   final int starsEarned;
+  final int levelId; // 👈 NOUVEAU
   final String word;
   final List<String> indices;
   final int coinsEarned;
   final VoidCallback onNext;
 
-  // --- "Saut" du mot depuis la zone d'écriture ---
-  // Positions (écran) des lettres dans la zone d'écriture. Si null : pas de saut,
-  // le mot est simplement affiché.
   final List<Rect>? wordStartRects;
-  // Taille de police des lettres au moment du décollage
   final double wordStartFontSize;
-  // Appelé quand les lettres décollent (pour cacher celles de la zone d'écriture)
   final VoidCallback? onWordLiftOff;
 
   const VictoryModal({
     super.key,
     required this.starsEarned,
+    required this.levelId, // 👈 NOUVEAU
     required this.word,
     required this.indices,
     this.coinsEarned = 20,
@@ -43,165 +40,94 @@ class VictoryModal extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.2),
-              blurRadius: 20,
-              spreadRadius: 5,
-            )
+            BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 20, spreadRadius: 5)
           ],
         ),
         child: Stack(
           children: [
-            // 🌟 1. LES PAILLETTES EN ARRIÈRE-PLAN
-            const Positioned.fill(
-              child: SparkleBackground(),
-            ),
-
-            // CONTENU PRINCIPAL
+            const Positioned.fill(child: SparkleBackground()),
             Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // --- 2. LES ÉTOILES ANIMÉES EN ARC DE CERCLE ---
                   SizedBox(
                     height: 80,
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
                         Positioned(
-                          left: 60,
-                          bottom: 0,
-                          child: _AnimatedStar(
-                            isEarned: starsEarned >= 1,
-                            angle: -0.2,
-                            delay: 200,
-                          ),
+                          left: 60, bottom: 0,
+                          child: _AnimatedStar(isEarned: starsEarned >= 1, angle: -0.2, delay: 200),
                         ),
                         Positioned(
                           bottom: 15,
-                          child: _AnimatedStar(
-                            isEarned: starsEarned >= 2,
-                            scale: 1.2,
-                            delay: 0,
-                          ),
+                          child: _AnimatedStar(isEarned: starsEarned >= 2, scale: 1.2, delay: 0),
                         ),
                         Positioned(
-                          right: 60,
-                          bottom: 0,
-                          child: _AnimatedStar(
-                            isEarned: starsEarned >= 3,
-                            angle: 0.2,
-                            delay: 400,
-                          ),
+                          right: 60, bottom: 0,
+                          child: _AnimatedStar(isEarned: starsEarned >= 3, angle: 0.2, delay: 400),
                         ),
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 10),
-
-                  // --- 3. TITRE ---
+                  // 👇 MODIFICATION ICI : Titre dynamique
                   Text(
-                    'Niveau 12',
+                    'Niveau $levelId', 
                     style: AppTextStyles.title.copyWith(
                       fontSize: 32,
                       color: AppColors.primary,
                       shadows: [
-                        Shadow(
-                          color: Colors.white.withOpacity(0.8),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
-                        ),
+                        Shadow(color: Colors.white.withOpacity(0.8), blurRadius: 10, offset: const Offset(0, 2)),
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 15),
-
-                  // --- 4. LA MASCOTTE + HALO MAGIQUE + BULLE ---
                   SizedBox(
                     height: 160,
                     width: double.infinity,
                     child: Stack(
                       children: [
-                        // Halo magique pulsant
                         Positioned(
-                          left: 30,
-                          bottom: -10,
-                          child: _PulsingGlow(
-                            color: const Color(0xFF81C784), // Vert clair
-                            size: 140,
-                          ),
+                          left: 30, bottom: -10,
+                          child: _PulsingGlow(color: const Color(0xFF81C784), size: 140),
                         ),
-                        // Mascotte
                         Positioned(
-                          left: 50,
-                          bottom: 0,
-                          child: Image.asset(
-                            'assets/images/mascot.png',
-                            width: 150,
-                            height: 150,
-                            fit: BoxFit.contain,
-                          ),
+                          left: 50, bottom: 0,
+                          child: Image.asset('assets/images/mascot.png', width: 150, height: 150, fit: BoxFit.contain),
                         ),
-                        // Bulle de dialogue
                         Positioned(
-                          right: 85,
-                          top: -20,
+                          right: 85, top: -20,
                           child: _buildSpeechBubble(_messageForStars(starsEarned)),
                         ),
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 20),
-
-                  // --- 5. LE MOT TROUVÉ (il "saute" depuis la zone d'écriture) ---
                   _FlyingWordRow(
                     word: word,
                     startRects: wordStartRects,
                     startFontSize: wordStartFontSize,
                     onLiftOff: onWordLiftOff,
                   ),
-
                   const SizedBox(height: 25),
-
-                  // --- 6. RÉCOMPENSE (PIÈCES) ---
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Image.asset(
-                        'assets/images/coin_icon.png',
-                        width: 24,
-                        height: 24,
-                        fit: BoxFit.contain,
-                      ),
+                      Image.asset('assets/images/coin_icon.png', width: 24, height: 24, fit: BoxFit.contain),
                       const SizedBox(width: 8),
                       Text(
                         '+$coinsEarned pièces',
                         style: AppTextStyles.subtitle.copyWith(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.primary,
-                          shadows: [
-                            Shadow(
-                              color: Colors.white.withOpacity(0.9),
-                              blurRadius: 8,
-                            ),
-                          ],
+                          fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.primary,
+                          shadows: [Shadow(color: Colors.white.withOpacity(0.9), blurRadius: 8)],
                         ),
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 30),
-
-                  // --- 7. BOUTON SUIVANT (AVEC EFFET SHINE SUBTIL) ---
-                  _ShinyButton(
-                    onTap: onNext,
-                    text: 'SUIVANT',
-                  ),
+                  _ShinyButton(onTap: onNext, text: 'SUIVANT'),
                 ],
               ),
             ),
@@ -213,48 +139,28 @@ class VictoryModal extends StatelessWidget {
 
   static String _messageForStars(int stars) {
     switch (stars) {
-      case 3:
-        return 'Parfait !';
-      case 2:
-        return 'Bien joué !';
-      default:
-        return 'Tu as réussi !';
+      case 3: return 'Parfait !';
+      case 2: return 'Bien joué !';
+      default: return 'Tu as réussi !';
     }
   }
 
   Widget _buildSpeechBubble(String message) {
     const double size = 115;
-
     return SizedBox(
-      width: size,
-      height: size,
+      width: size, height: size,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Image.asset(
-            'assets/images/speech_bubble.png',
-            width: size,
-            height: size,
-            fit: BoxFit.contain,
-          ),
+          Image.asset('assets/images/speech_bubble.png', width: size, height: size, fit: BoxFit.contain),
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              size * 0.17,
-              size * 0.20,
-              size * 0.17,
-              size * 0.30,
-            ),
+            padding: EdgeInsets.fromLTRB(size * 0.17, size * 0.20, size * 0.17, size * 0.30),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 message,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: AppTextStyles.subtitle.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.primary,
-                ),
+                textAlign: TextAlign.center, maxLines: 2,
+                style: AppTextStyles.subtitle.copyWith(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.primary),
               ),
             ),
           ),
@@ -734,14 +640,23 @@ class _FlyingWordRowState extends State<_FlyingWordRow>
       animation: _controller,
       builder: (context, _) {
         final elapsed = _controller.value * _totalMs;
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        return Wrap(
+          alignment: WrapAlignment.center,
+          runSpacing: 8,
           children: List.generate(_count, (i) {
+            if (widget.word[i] == ' ') {
+              return SizedBox(
+                key: _keys[i],
+                width: 12,
+                height: 32,
+              );
+            }
+            
             final landed = _progress(i, elapsed) >= 1.0;
             return Opacity(
               opacity: landed ? 1.0 : 0.0,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
                 child: Container(
                   key: _keys[i], // mesure de la case (sans la marge)
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -784,6 +699,8 @@ class _FlyingWordRowState extends State<_FlyingWordRow>
             final elapsed = _controller.value * _totalMs;
             final letters = <Widget>[];
             for (int i = 0; i < _count; i++) {
+              if (widget.word[i] == ' ') continue; // 👈 On ignore l'espace
+              
               final t = _progress(i, elapsed);
               if (t >= 1.0) continue; // atterrie : la vraie lettre est visible
               letters.add(_flyingLetter(i, t, origin));

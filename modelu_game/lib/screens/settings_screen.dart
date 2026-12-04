@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart'; // <-- AJOUT IMPORTANT
+import 'package:hive_flutter/hive_flutter.dart';
 import '../theme/app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -11,11 +11,9 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStateMixin {
-  // Contrôleurs d'animation
   late AnimationController _entryController;
   late AnimationController _bgController;
 
-  // États locaux des interrupteurs
   bool _isSoundOn = true;
   bool _isMusicOn = true;
   bool _isVibrationOn = false;
@@ -66,7 +64,6 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
       backgroundColor: Colors.transparent,
       body: Stack(
         children: [
-          // --- 1. IMAGE DE FOND FLOUTÉE ET ANIMÉE ---
           Positioned.fill(
             child: AnimatedBuilder(
               animation: _bgController,
@@ -86,7 +83,6 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
             ),
           ),
 
-          // --- 2. CONTENU DE L'ÉCRAN ---
           Column(
             children: [
               _buildTopBar(context),
@@ -97,7 +93,6 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // --- SECTION AUDIO ---
                       _buildAnimatedItem(
                         start: 0.0,
                         end: 0.2,
@@ -136,7 +131,6 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
 
                       const SizedBox(height: 25),
 
-                      // --- SECTION GÉNÉRAL ---
                       _buildAnimatedItem(
                         start: 0.4,
                         end: 0.6,
@@ -161,7 +155,6 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
 
                       const SizedBox(height: 25),
 
-                      // --- SECTION COMPTE & LÉGAL ---
                       _buildAnimatedItem(
                         start: 0.6,
                         end: 0.8,
@@ -216,7 +209,7 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
                         ),
                       ),
 
-                      // 👇 --- SECTION DÉVELOPPEUR (TEMPORAIRE) --- 👇
+                      // --- SECTION DÉVELOPPEUR (TEMPORAIRE) ---
                       const SizedBox(height: 25),
                       _buildAnimatedItem(
                         start: 0.9,
@@ -229,7 +222,6 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
                         end: 1.0,
                         child: _PressableContainer(
                           onTap: () {
-                            // Logique de reset
                             Hive.box('app_settings').put('isFirstLaunch', true);
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -239,7 +231,7 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
                             );
                           },
                           child: _buildSettingItem(
-                            imagePath: 'assets/images/icon_version.png', // Tu peux changer l'icône si besoin
+                            imagePath: 'assets/images/icon_version.png',
                             title: 'Reset Onboarding (Dev)',
                             trailing: const Icon(
                               Icons.restart_alt,
@@ -254,7 +246,6 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
                         end: 1.0,
                         child: _PressableContainer(
                           onTap: () {
-                            // Logique de reset
                             Hive.box('app_settings').put('tutorialCompleted', false);
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -264,7 +255,7 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
                             );
                           },
                           child: _buildSettingItem(
-                            imagePath: 'assets/images/icon_version.png', // Tu peux changer l'icône si besoin
+                            imagePath: 'assets/images/icon_version.png',
                             title: 'Reset Tutoriel (Dev)',
                             trailing: const Icon(
                               Icons.restart_alt,
@@ -273,7 +264,6 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
                           ),
                         ),
                       ),
-                      // 👆 ---------------------------------------- 👆
                       
                       const SizedBox(height: 40),
                     ],
@@ -287,7 +277,7 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
     );
   }
 
-  // --- BARRE DU HAUT ---
+  // --- BARRE DU HAUT (Modifiée) ---
   Widget _buildTopBar(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
 
@@ -299,20 +289,29 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
         right: 20,
       ),
       color: AppColors.primary,
-      child: Center(
-        child: Text(
-          'Réglages',
-          style: AppTextStyles.title.copyWith(
-            color: AppColors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
+      child: Row(
+        children: [
+          _Custom3DBackButton(
+            onTap: () => Navigator.pop(context),
           ),
-        ),
+          Expanded(
+            child: Center(
+              child: Text(
+                'Réglages',
+                style: AppTextStyles.title.copyWith(
+                  color: AppColors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 44), // Pour équilibrer l'espace
+        ],
       ),
     );
   }
 
-  // --- TITRE DE SECTION ---
   Widget _buildSectionTitle(String title) {
     return Text(
       title.toUpperCase(),
@@ -325,7 +324,6 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
     );
   }
 
-  // --- SWITCH PERSONNALISÉ ---
   Widget _buildCustomSwitch(bool value, ValueChanged<bool> onChanged) {
     return Switch(
       value: value,
@@ -337,7 +335,6 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
     );
   }
 
-  // --- LIGNE DE RÉGLAGE ---
   Widget _buildSettingItem({
     required String imagePath,
     required String title,
@@ -377,6 +374,59 @@ class _SettingsScreenState extends State<SettingsScreen> with TickerProviderStat
           ),
           trailing,
         ],
+      ),
+    );
+  }
+}
+
+// =====================================================================
+// WIDGET : BOUTON RETOUR 3D
+// =====================================================================
+class _Custom3DBackButton extends StatefulWidget {
+  final VoidCallback onTap;
+  const _Custom3DBackButton({required this.onTap});
+
+  @override
+  State<_Custom3DBackButton> createState() => _Custom3DBackButtonState();
+}
+
+class _Custom3DBackButtonState extends State<_Custom3DBackButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) {
+        setState(() => _isPressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _isPressed = false),
+      child: AnimatedScale(
+        scale: _isPressed ? 0.85 : 1.0,
+        duration: _isPressed ? const Duration(milliseconds: 100) : const Duration(milliseconds: 500),
+        curve: _isPressed ? Curves.easeIn : Curves.elasticOut,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.4),
+                offset: Offset(0, _isPressed ? 1 : 4),
+                blurRadius: _isPressed ? 2 : 6,
+              ),
+            ],
+          ),
+          child: ClipOval(
+            child: Image.asset(
+              'assets/images/icon_back_3d.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -10,9 +10,6 @@ import '../services/user_repository.dart';
 import 'game_screen.dart';
 import '../widgets/level_info_modal.dart';
 
-// =====================================================================
-// MODÈLE DE DONNÉES
-// =====================================================================
 class MapLevel {
   final int id;
   final double xPercent;
@@ -56,24 +53,6 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
 
   static const double mapAspectRatio = 2.25;
 
-  final List<List<double>> _world1Coords = [
-    [0.91, 0.84],
-    [0.72, 0.74],
-    [0.38, 0.73],
-    [0.16, 0.68],
-    [0.42, 0.60],
-    [0.72, 0.57],
-    [0.92, 0.48],
-    [0.60, 0.32],
-    [0.24, 0.29],
-    [0.26, 0.18],
-    [0.60, 0.15],
-    [0.80, 0.10],
-    [0.45, 0.05],
-    [0.65, 0.02],
-    [0.90, 0.01],
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -91,41 +70,85 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
     if (_animatedFromLevelId != null &&
         _animatedFromLevelId != profile.currentLevelId &&
         widget.worldId == profile.currentWorldId) {
-      _mascotController?.forward();
+      _mascotController?.forward().then((_) {
+        if (mounted) {
+          _onUserInteraction();
+          _autoShowNextLevelModal();
+        }
+      });
     } else {
       _mascotController?.value = 1.0;
     }
 
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _scrollToCurrentLevel(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentLevel());
     _startIdleTimer();
+  }
+
+  Future<void> _autoShowNextLevelModal() async {
+    if (!mounted) return;
+
+    final currentLevel = levels.firstWhere((l) => l.isCurrent, orElse: () => levels.first);
+    _animatedFromLevelId = null;
+
+    final shouldPlay = await showLevelInfoModal(
+      context,
+      worldId: allWorlds[_currentWorldIndex].id,
+      levelId: currentLevel.id,
+      starsEarned: currentLevel.stars,
+      isCurrentLevel: true,
+    );
+
+    if (shouldPlay && mounted) {
+      _launchLevel(currentLevel.id);
+    }
+  }
+
+  void _launchLevel(int levelId) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => GameScreen(
+          worldId: allWorlds[_currentWorldIndex].id,
+          levelId: levelId,
+          fromMap: true,
+        ),
+      ),
+    ).then((result) async {
+      if (!mounted) return;
+      setState(() {
+        _animatedFromLevelId = result is int ? result : null;
+        levels = _generateLevels(allWorlds[_currentWorldIndex].id);
+      });
+
+      if (result is int) {
+        await _mascotController?.forward(from: 0);
+        if (mounted) {
+          _onUserInteraction();
+          _autoShowNextLevelModal();
+        }
+      }
+    });
   }
 
   List<MapLevel> _generateLevels(int worldId) {
     final profile = UserRepository.getProfile();
     final List<MapLevel> generated = [];
-    final world = allWorlds.firstWhere(
-      (w) => w.id == worldId,
-      orElse: () => allWorlds.first,
-    );
+    final world = allWorlds.firstWhere((w) => w.id == worldId, orElse: () => allWorlds.first);
 
     for (int i = 1; i <= world.totalLevels; i++) {
       final starKey = '${worldId}_$i';
       final stars = profile.levelStars[starKey] ?? 0;
 
-      final isCurrent =
-          (profile.currentWorldId == worldId) && (profile.currentLevelId == i);
-
-      final isUnlocked =
-          (profile.currentWorldId > worldId) ||
+      final isCurrent = (profile.currentWorldId == worldId) && (profile.currentLevelId == i);
+      final isUnlocked = (profile.currentWorldId > worldId) ||
           (profile.currentWorldId == worldId && profile.currentLevelId >= i);
 
-      double x = 0.5;
-      double y = 0.5;
-      if (worldId == 1 && i <= _world1Coords.length) {
-        x = _world1Coords[i - 1][0];
-        y = _world1Coords[i - 1][1];
+      // 👇 SYNCHRONISATION : On lit depuis le modèle (world.levelCoords)
+      double x;
+      double y;
+      if (world.levelCoords.isNotEmpty && i <= world.levelCoords.length) {
+        x = world.levelCoords[i - 1][0];
+        y = world.levelCoords[i - 1][1];
       } else {
         x = i.isEven ? 0.7 : 0.3;
         y = 0.9 - (i * 0.06);
@@ -175,10 +198,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
 
   void _scrollToCurrentLevel() {
     if (!_scrollController.hasClients) return;
-    final currentLevel = levels.firstWhere(
-      (l) => l.isCurrent,
-      orElse: () => levels.last,
-    );
+    final currentLevel = levels.firstWhere((l) => l.isCurrent, orElse: () => levels.last);
 
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
@@ -189,9 +209,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
     final targetScroll = targetY - (screenHeight / 2);
 
     _scrollController.animateTo(
-      targetScroll
-          .clamp(0.0, _scrollController.position.maxScrollExtent)
-          .toDouble(),
+      targetScroll.clamp(0.0, _scrollController.position.maxScrollExtent).toDouble(),
       duration: const Duration(milliseconds: 800),
       curve: Curves.easeInOut,
     );
@@ -203,12 +221,9 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
       backgroundColor: const Color(0xFF7BCF53),
       body: Stack(
         children: [
-          // --- CARTE + DÉTECTION DU SCROLL ---
           NotificationListener<ScrollNotification>(
             onNotification: (notification) {
-              // 👇 Uniquement les drags (pas les taps) déclenchent l'expansion
-              if (notification is ScrollStartNotification ||
-                  notification is ScrollUpdateNotification) {
+              if (notification is ScrollStartNotification || notification is ScrollUpdateNotification) {
                 _onUserInteraction();
               }
               return false;
@@ -218,10 +233,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                 final screenWidth = constraints.maxWidth;
                 final screenHeight = constraints.maxHeight;
 
-                final mapHeight = math.max(
-                  screenWidth * mapAspectRatio,
-                  screenHeight,
-                );
+                final mapHeight = math.max(screenWidth * mapAspectRatio, screenHeight);
 
                 return SingleChildScrollView(
                   controller: _scrollController,
@@ -231,7 +243,6 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                     height: mapHeight,
                     child: Stack(
                       children: [
-                        // 👇 FOND : tap ici expand la card
                         Positioned.fill(
                           child: GestureDetector(
                             onTap: _onUserInteraction,
@@ -242,17 +253,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                             ),
                           ),
                         ),
-                        // Niveaux
-                        ...levels
-                            .map(
-                              (level) => _buildLevelNode(
-                                level,
-                                screenWidth,
-                                mapHeight,
-                              ),
-                            )
-                            .toList(),
-                        // Mascotte (absorbe les taps)
+                        ...levels.map((level) => _buildLevelNode(level, screenWidth, mapHeight)).toList(),
                         _buildAnimatedMascot(screenWidth, mapHeight),
                       ],
                     ),
@@ -262,16 +263,12 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
             ),
           ),
 
-          // --- BOUTON RETOUR (n'expand PAS la card) ---
           Positioned(
             top: MediaQuery.of(context).padding.top + 10,
             left: 20,
-            child: _Custom3DBackButton(
-              onTap: () => Navigator.pop(context),
-            ),
+            child: _Custom3DBackButton(onTap: () => Navigator.pop(context)),
           ),
 
-          // --- CARD DE PROGRESSION (tap pour expand si repliée) ---
           Positioned(
             top: MediaQuery.of(context).padding.top + 65,
             left: 10,
@@ -290,58 +287,38 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
   Widget _buildAnimatedMascot(double screenWidth, double mapHeight) {
     if (levels.isEmpty) return const SizedBox.shrink();
 
-    // 👇 Absorbe les taps pour que la mascotte ne déclenche rien
     Widget absorbTaps(Widget child) {
       return GestureDetector(
-        onTap: () {}, // Ne fait rien mais consomme le tap
+        onTap: () {},
         behavior: HitTestBehavior.opaque,
         child: child,
       );
     }
 
-    final currentLevel = levels.firstWhere(
-      (l) => l.isCurrent,
-      orElse: () => levels.first,
-    );
+    final currentLevel = levels.firstWhere((l) => l.isCurrent, orElse: () => levels.first);
 
-    if (_animatedFromLevelId == null ||
-        _animatedFromLevelId == currentLevel.id ||
-        _mascotController == null) {
+    if (_animatedFromLevelId == null || _animatedFromLevelId == currentLevel.id || _mascotController == null) {
       return Positioned(
         left: (currentLevel.xPercent * screenWidth) - 27.5,
         top: (currentLevel.yPercent * mapHeight) - 70,
-        child: absorbTaps(
-          Image.asset('assets/images/mascot.png', width: 55, height: 55),
-        ),
+        child: absorbTaps(Image.asset('assets/images/mascot.png', width: 55, height: 55)),
       );
     }
 
-    final prevLevel = levels.firstWhere(
-      (l) => l.id == _animatedFromLevelId,
-      orElse: () => currentLevel,
-    );
+    final prevLevel = levels.firstWhere((l) => l.id == _animatedFromLevelId, orElse: () => currentLevel);
 
     return AnimatedBuilder(
       animation: _mascotController!,
       builder: (context, child) {
         final t = Curves.easeInOut.transform(_mascotController!.value);
-
-        final xPercent = lerpDouble(
-          prevLevel.xPercent,
-          currentLevel.xPercent,
-          t,
-        )!;
-
+        final xPercent = lerpDouble(prevLevel.xPercent, currentLevel.xPercent, t)!;
         final bounce = math.sin(t * math.pi) * 0.08;
-        final yPercent =
-            lerpDouble(prevLevel.yPercent, currentLevel.yPercent, t)! - bounce;
+        final yPercent = lerpDouble(prevLevel.yPercent, currentLevel.yPercent, t)! - bounce;
 
         return Positioned(
           left: (xPercent * screenWidth) - 27.5,
           top: (yPercent * mapHeight) - 70,
-          child: absorbTaps(
-            Image.asset('assets/images/mascot.png', width: 55, height: 55),
-          ),
+          child: absorbTaps(Image.asset('assets/images/mascot.png', width: 55, height: 55)),
         );
       },
     );
@@ -363,9 +340,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
 
     final int currentLevel = (profile.currentWorldId == currentWorld.id)
         ? profile.currentLevelId
-        : (profile.currentWorldId > currentWorld.id
-              ? currentWorld.totalLevels
-              : 1);
+        : (profile.currentWorldId > currentWorld.id ? currentWorld.totalLevels : 1);
 
     final int totalLevels = currentWorld.totalLevels;
     final double progress = (currentLevel / totalLevels).clamp(0.0, 1.0);
@@ -387,36 +362,23 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
             _onUserInteraction();
           },
         ),
-
         const SizedBox(width: 10),
-
         Expanded(
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.85),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.9),
-                width: 1.5,
-              ),
+              border: Border.all(color: Colors.white.withOpacity(0.9), width: 1.5),
               boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
+                BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 4)),
               ],
             ),
             child: Column(
               children: [
                 Row(
                   children: [
-                    Image.asset(
-                      'assets/images/location_icon.png',
-                      width: 40,
-                      height: 40,
-                    ),
+                    Image.asset('assets/images/location_icon.png', width: 40, height: 40),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -425,9 +387,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                           Text(
                             currentWorld.name.replaceAll('\n', ' '),
                             style: AppTextStyles.subtitle.copyWith(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary.withOpacity(0.6),
+                              fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary.withOpacity(0.6),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -435,9 +395,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                           Text(
                             'Niveau $currentLevel / $totalLevels',
                             style: AppTextStyles.title.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.primary,
+                              fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.primary,
                             ),
                           ),
                         ],
@@ -446,9 +404,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                     Text(
                       '${(progress * 100).toInt()}%',
                       style: AppTextStyles.title.copyWith(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.secondary,
+                        fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.secondary,
                       ),
                     ),
                   ],
@@ -460,18 +416,14 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                     value: progress,
                     minHeight: 8,
                     backgroundColor: Colors.grey.shade300,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.secondary,
-                    ),
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.secondary),
                   ),
                 ),
               ],
             ),
           ),
         ),
-
         const SizedBox(width: 10),
-
         _buildNavigationArrow(
           isLeft: false,
           isEnabled: _currentWorldIndex < allWorlds.length - 1,
@@ -481,14 +433,10 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
               final nextWorld = allWorlds[nextWorldIndex];
 
               final box = Hive.box('app_settings');
-              final hasSeenIntro = box.get(
-                'world_${nextWorld.id}_intro_seen',
-                defaultValue: false,
-              );
+              final hasSeenIntro = box.get('world_${nextWorld.id}_intro_seen', defaultValue: false);
 
               if (!hasSeenIntro) {
                 await box.put('world_${nextWorld.id}_intro_seen', true);
-
                 if (mounted) {
                   Navigator.push(
                     context,
@@ -534,9 +482,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
 
     final int currentLevel = (profile.currentWorldId == currentWorld.id)
         ? profile.currentLevelId
-        : (profile.currentWorldId > currentWorld.id
-              ? currentWorld.totalLevels
-              : 1);
+        : (profile.currentWorldId > currentWorld.id ? currentWorld.totalLevels : 1);
 
     final int totalLevels = currentWorld.totalLevels;
     final double progress = (currentLevel / totalLevels).clamp(0.0, 1.0);
@@ -550,11 +496,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withOpacity(0.9), width: 1.5),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
+          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 4)),
         ],
       ),
       child: ClipRRect(
@@ -569,11 +511,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildNavigationArrow({
-    required bool isLeft,
-    required bool isEnabled,
-    required VoidCallback onTap,
-  }) {
+  Widget _buildNavigationArrow({required bool isLeft, required bool isEnabled, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: isEnabled ? onTap : null,
       child: AnimatedOpacity(
@@ -586,25 +524,17 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
             color: Colors.white.withOpacity(0.9),
             shape: BoxShape.circle,
             boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.15),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
+              BoxShadow(color: Colors.black.withOpacity(0.15), blurRadius: 8, offset: const Offset(0, 3)),
             ],
           ),
           child: Center(
             child: Image.asset(
-              isLeft
-                  ? 'assets/images/left-arrow.png'
-                  : 'assets/images/right-arrow.png',
+              isLeft ? 'assets/images/left-arrow.png' : 'assets/images/right-arrow.png',
               width: 18,
               height: 18,
               color: AppColors.primary,
               errorBuilder: (context, error, stackTrace) => Icon(
-                isLeft
-                    ? Icons.arrow_back_ios_new_rounded
-                    : Icons.arrow_forward_ios_rounded,
+                isLeft ? Icons.arrow_back_ios_new_rounded : Icons.arrow_forward_ios_rounded,
                 color: AppColors.primary,
                 size: 20,
               ),
@@ -617,7 +547,6 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
 
   Widget _buildLevelNode(MapLevel level, double screenWidth, double mapHeight) {
     final double size = level.isCurrent ? 65.0 : 50.0;
-
     final left = (level.xPercent * screenWidth) - (size / 2);
     final top = (level.yPercent * mapHeight) - (size / 2);
 
@@ -627,9 +556,6 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
       child: GestureDetector(
         onTap: level.isUnlocked
             ? () async {
-                // 👇 ON NE TOUCHE PAS À _onUserInteraction ICI
-                // Le clic sur un niveau ne doit PAS expandre la card
-
                 final shouldPlay = await showLevelInfoModal(
                   context,
                   worldId: allWorlds[_currentWorldIndex].id,
@@ -639,31 +565,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                 );
 
                 if (shouldPlay && mounted) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => GameScreen(
-                        worldId: allWorlds[_currentWorldIndex].id,
-                        levelId: level.id,
-                        fromMap: true,
-                      ),
-                    ),
-                  ).then((result) {
-                    if (!mounted) return;
-                    setState(() {
-                      _animatedFromLevelId = result is int ? result : null;
-                      levels = _generateLevels(
-                        allWorlds[_currentWorldIndex].id,
-                      );
-                    });
-
-                    if (result is int) {
-                      _mascotController?.forward(from: 0);
-                      WidgetsBinding.instance.addPostFrameCallback(
-                        (_) => _scrollToCurrentLevel(),
-                      );
-                    }
-                  });
+                  _launchLevel(level.id);
                 }
               }
             : null,
@@ -678,9 +580,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                 width: size,
                 height: size,
                 decoration: BoxDecoration(
-                  color: level.isUnlocked
-                      ? const Color(0xFFE53935)
-                      : Colors.grey.shade500,
+                  color: level.isUnlocked ? const Color(0xFFE53935) : Colors.grey.shade500,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: level.isCurrent ? AppColors.secondary : Colors.white,
@@ -688,9 +588,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: level.isCurrent
-                          ? AppColors.secondary.withOpacity(0.6)
-                          : Colors.black.withOpacity(0.3),
+                      color: level.isCurrent ? AppColors.secondary.withOpacity(0.6) : Colors.black.withOpacity(0.3),
                       offset: const Offset(0, 5),
                       blurRadius: level.isCurrent ? 15 : 5,
                       spreadRadius: level.isCurrent ? 2 : 0,
@@ -701,16 +599,11 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                   child: level.isUnlocked
                       ? Text(
                           '${level.id}',
-                          style: const TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
+                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white),
                         )
                       : const Icon(Icons.lock, color: Colors.white, size: 30),
                 ),
               ),
-
               if (level.isUnlocked && level.stars > 0)
                 Positioned(
                   top: 0,
@@ -720,16 +613,8 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                       return Icon(
                         Icons.star_rounded,
                         size: 24,
-                        color: index < level.stars
-                            ? AppColors.secondary
-                            : Colors.grey.shade400,
-                        shadows: const [
-                          Shadow(
-                            color: Colors.black45,
-                            blurRadius: 4,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        color: index < level.stars ? AppColors.secondary : Colors.grey.shade400,
+                        shadows: const [Shadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 2))],
                       );
                     }),
                   ),
@@ -742,9 +627,6 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
   }
 }
 
-// =====================================================================
-// BOUTON RETOUR 3D
-// =====================================================================
 class _Custom3DBackButton extends StatefulWidget {
   final VoidCallback onTap;
   const _Custom3DBackButton({required this.onTap});
@@ -767,9 +649,7 @@ class _Custom3DBackButtonState extends State<_Custom3DBackButton> {
       onTapCancel: () => setState(() => _isPressed = false),
       child: AnimatedScale(
         scale: _isPressed ? 0.85 : 1.0,
-        duration: _isPressed
-            ? const Duration(milliseconds: 100)
-            : const Duration(milliseconds: 500),
+        duration: _isPressed ? const Duration(milliseconds: 100) : const Duration(milliseconds: 500),
         curve: _isPressed ? Curves.easeIn : Curves.elasticOut,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 100),
@@ -786,10 +666,7 @@ class _Custom3DBackButtonState extends State<_Custom3DBackButton> {
             ],
           ),
           child: ClipOval(
-            child: Image.asset(
-              'assets/images/icon_back_3d.png',
-              fit: BoxFit.cover,
-            ),
+            child: Image.asset('assets/images/icon_back_3d.png', fit: BoxFit.cover),
           ),
         ),
       ),

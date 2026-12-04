@@ -367,50 +367,48 @@ class _GameScreenState extends State<GameScreen> {
                                           ),
                                           child: AnimatedErrorShake(
                                             errorMessage: activeError,
-                                            builder: (context, shakeT) => SingleChildScrollView(
-                                              scrollDirection: Axis.horizontal,
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: List.generate(state.currentInput.length, (index) {
-                                                  final isSpace = state.currentLevel!.word[index] == ' ';
+                                            builder: (context, shakeT) => Wrap(
+                                              alignment: WrapAlignment.center,
+                                              runSpacing: 10,
+                                              children: List.generate(state.currentInput.length, (index) {
+                                                final isSpace = state.currentLevel!.word[index] == ' ';
 
-                                                  if (isSpace) {
-                                                    return Container(
-                                                      key: _letterKeys[index],
-                                                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                                                      width: 12,
-                                                      height: 40,
-                                                    );
-                                                  }
+                                                // 👇 Gestion de l'espace : juste un écart visuel
+                                                if (isSpace) {
+                                                  return SizedBox(
+                                                    key: _letterKeys[index],
+                                                    width: 12,
+                                                    height: 40,
+                                                  );
+                                                }
 
-                                                  return GestureDetector(
-                                                    onTap: () => context.read<GameBloc>().add(ClearLetterTapped(index)),
-                                                    child: Container(
-                                                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                                                      width: 32,
-                                                      height: 40,
-                                                      alignment: Alignment.center,
-                                                      decoration: const BoxDecoration(
-                                                        border: Border(
-                                                          bottom: BorderSide(color: AppColors.primary, width: 4),
-                                                        ),
+                                                return GestureDetector(
+                                                  onTap: () => context.read<GameBloc>().add(ClearLetterTapped(index)),
+                                                  child: Container(
+                                                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                                                    width: 32,
+                                                    height: 40,
+                                                    alignment: Alignment.center,
+                                                    decoration: const BoxDecoration(
+                                                      border: Border(
+                                                        bottom: BorderSide(color: AppColors.primary, width: 4),
                                                       ),
-                                                      child: Transform.translate(
-                                                        key: _letterKeys[index],
-                                                        offset: Offset(_shakeDx(shakeT), 0),
-                                                        child: Opacity(
-                                                          opacity: _hideInputLetters ? 0.0 : 1.0,
-                                                          child: AnimatedSuccessText(
-                                                            text: state.currentInput[index] ?? '',
-                                                            isSuccess: isWon,
-                                                            index: index,
-                                                          ),
+                                                    ),
+                                                    child: Transform.translate(
+                                                      key: _letterKeys[index],
+                                                      offset: Offset(_shakeDx(shakeT), 0),
+                                                      child: Opacity(
+                                                        opacity: _hideInputLetters ? 0.0 : 1.0,
+                                                        child: AnimatedSuccessText(
+                                                          text: state.currentInput[index] ?? '',
+                                                          isSuccess: isWon,
+                                                          index: index,
                                                         ),
                                                       ),
                                                     ),
-                                                  );
-                                                }),
-                                              ),
+                                                  ),
+                                                );
+                                              }),
                                             ),
                                           ),
                                         ),
@@ -781,6 +779,7 @@ class _GameScreenState extends State<GameScreen> {
           color: AppColors.primary,
           child: Row(
             children: [
+              // 1. PIÈCES (Gauche)
               Row(
                 children: [
                   Image.asset(
@@ -800,6 +799,8 @@ class _GameScreenState extends State<GameScreen> {
                   ),
                 ],
               ),
+              
+              // 2. TITRE (Centre)
               Expanded(
                 child: Center(
                   child: Text(
@@ -812,7 +813,17 @@ class _GameScreenState extends State<GameScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 60),
+              
+              // 3. BOUTON FERMER (Droite) - Quitte directement
+              GestureDetector(
+                onTap: () => Navigator.pop(context), // 👈 Modification ici
+                child: Image.asset(
+                  'assets/images/icon_close_button.png', // 👈 Vérifie bien le nom et le chemin de ton image !
+                  width: 40,
+                  height: 40,
+                  fit: BoxFit.contain,
+                ),
+              ),
             ],
           ),
         );
@@ -1000,6 +1011,7 @@ class _GameScreenState extends State<GameScreen> {
           child: Material(
             type: MaterialType.transparency,
             child: VictoryModal(
+              levelId: widget.levelId, // 👈 AJOUT ICI
               starsEarned: state.starsEarned,
               word: word,
               indices: state.currentLevel!.indices,

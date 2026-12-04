@@ -18,13 +18,11 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    // 1. Contrôleur pour l'apparition en cascade des éléments
     _entryController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..forward();
 
-    // 2. Contrôleur pour le fond animé (léger zoom)
     _bgController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 15),
@@ -42,7 +40,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  // Helper pour créer l'effet d'apparition en cascade
   Widget _buildAnimatedItem({
     required Widget child,
     required double start,
@@ -68,7 +65,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
       backgroundColor: Colors.transparent,
       body: Stack(
         children: [
-          // --- 1. IMAGE DE FOND FLOUTÉE ET ANIMÉE ---
           Positioned.fill(
             child: AnimatedBuilder(
               animation: _bgScaleAnimation,
@@ -87,20 +83,16 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
             ),
           ),
 
-          // --- 2. CONTENU DE LA BOUTIQUE ---
           Column(
             children: [
-              // --- BARRE DU HAUT ---
               _buildTopBar(context),
 
-              // --- CONTENU ---
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // --- 1. GAGNER DES PIÈCES ---
                       _buildAnimatedItem(
                         start: 0.0,
                         end: 0.2,
@@ -115,7 +107,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
                       
                       const SizedBox(height: 25),
 
-                      // --- 2. PACKS DE PIÈCES ---
                       _buildAnimatedItem(
                         start: 0.2,
                         end: 0.4,
@@ -136,7 +127,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
                       ),
                       const SizedBox(height: 12),
                       
-                      // Pack avec le badge "Populaire" (pulsant)
                       _buildAnimatedItem(
                         start: 0.35,
                         end: 0.55,
@@ -198,7 +188,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
 
                       const SizedBox(height: 25),
 
-                      // --- 3. PACKS D'AIDES ---
                       _buildAnimatedItem(
                         start: 0.55,
                         end: 0.75,
@@ -233,7 +222,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
 
                       const SizedBox(height: 25),
 
-                      // --- 4. SUPPRIMER LES PUBS ---
                       _buildAnimatedItem(
                         start: 0.8,
                         end: 1.0,
@@ -252,7 +240,7 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
     );
   }
 
-  // --- WIDGET : BARRE DU HAUT ---
+  // --- WIDGET : BARRE DU HAUT (Modifiée) ---
   Widget _buildTopBar(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
 
@@ -264,20 +252,29 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
         right: 20,
       ),
       color: AppColors.primary,
-      child: Center(
-        child: Text(
-          'Boutique',
-          style: AppTextStyles.title.copyWith(
-            color: AppColors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
+      child: Row(
+        children: [
+          _Custom3DBackButton(
+            onTap: () => Navigator.pop(context),
           ),
-        ),
+          Expanded(
+            child: Center(
+              child: Text(
+                'Boutique',
+                style: AppTextStyles.title.copyWith(
+                  color: AppColors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 44), // Pour équilibrer l'espace avec le bouton
+        ],
       ),
     );
   }
 
-  // --- WIDGET : TITRE DE SECTION ---
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
@@ -290,7 +287,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
     );
   }
 
-  // --- WIDGET : CARTE "REGARDER UNE VIDÉO" ---
   Widget _buildVideoAdCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -333,7 +329,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
           ),
           _PressableButton(
             onTap: () async {
-            // 👇 Simulation de pub
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Pub en cours... (Simulation)'),
@@ -379,7 +374,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
     );
   }
 
-  // --- WIDGET : CARTE PACK DE PIÈCES ---
   Widget _buildCoinPackCard(
     BuildContext context, {
     required String amount,
@@ -404,7 +398,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
       ),
       child: Row(
         children: [
-          // Image flottante
           _FloatingImage(imagePath: imagePath),
           const SizedBox(width: 16),
           
@@ -438,7 +431,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
     );
   }
 
-  // --- WIDGET : CARTE PACK D'AIDES ---
   Widget _buildHelpPackCard(
     BuildContext context, {
     required String title,
@@ -502,7 +494,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
     );
   }
 
-  // --- WIDGET : CARTE SUPPRIMER LES PUBS ---
   Widget _buildRemoveAdsCard(BuildContext context) {
     return _PressableButton(
       onTap: () {
@@ -554,7 +545,6 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
     );
   }
 
-  // --- WIDGET : BOUTON PRIX JAUNE ---
   Widget _buildYellowPriceButton(BuildContext context, String price) {
     return _PressableButton(
       onTap: () {
@@ -588,7 +578,60 @@ class _ShopScreenState extends State<ShopScreen> with TickerProviderStateMixin {
 }
 
 // =====================================================================
-// WIDGET : IMAGE FLOTTANTE (Pour les packs de pièces)
+// WIDGET : BOUTON RETOUR 3D
+// =====================================================================
+class _Custom3DBackButton extends StatefulWidget {
+  final VoidCallback onTap;
+  const _Custom3DBackButton({required this.onTap});
+
+  @override
+  State<_Custom3DBackButton> createState() => _Custom3DBackButtonState();
+}
+
+class _Custom3DBackButtonState extends State<_Custom3DBackButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) {
+        setState(() => _isPressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _isPressed = false),
+      child: AnimatedScale(
+        scale: _isPressed ? 0.85 : 1.0,
+        duration: _isPressed ? const Duration(milliseconds: 100) : const Duration(milliseconds: 500),
+        curve: _isPressed ? Curves.easeIn : Curves.elasticOut,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.4),
+                offset: Offset(0, _isPressed ? 1 : 4),
+                blurRadius: _isPressed ? 2 : 6,
+              ),
+            ],
+          ),
+          child: ClipOval(
+            child: Image.asset(
+              'assets/images/icon_back_3d.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// =====================================================================
+// WIDGETS ANNEXES
 // =====================================================================
 class _FloatingImage extends StatefulWidget {
   final String imagePath;
@@ -641,9 +684,6 @@ class _FloatingImageState extends State<_FloatingImage>
   }
 }
 
-// =====================================================================
-// WIDGET : BADGE PULSANT (Pour le badge "Populaire")
-// =====================================================================
 class _PulsingBadge extends StatefulWidget {
   final Widget child;
   const _PulsingBadge({required this.child});
@@ -684,9 +724,6 @@ class _PulsingBadgeState extends State<_PulsingBadge>
   }
 }
 
-// =====================================================================
-// WIDGET : BOUTON INTERACTIF (Effet d'enfoncement)
-// =====================================================================
 class _PressableButton extends StatefulWidget {
   final Widget child;
   final VoidCallback onTap;

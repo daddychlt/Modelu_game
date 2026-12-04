@@ -1,0 +1,107 @@
+[
+  {
+    "id": 1,
+    "word": "CHAPEAU",
+    "indices": ["Chat", "Pot"],
+    "image_names": ["cat", "pot"],
+    "available_letters": ["R", "C", "O", "A", "P", "L", "E", "T", "A", "S", "H", "I", "N", "U"]
+  },
+  {
+    "id": 2,
+    "word": "CITRON",
+    "indices": ["Scie", "Tronc"],
+    "image_names": ["saw", "tree"],
+    "available_letters": ["S", "N", "T", "O", "A", "I", "M", "R", "C", "E", "L", "U", "D", "P"]
+  },
+  {
+    "id": 3,
+    "word": "PINCEAU",
+    "indices": ["Pain", "Seau"],
+    "image_names": ["bread", "bucket"],
+    "available_letters": ["L", "U", "P", "O", "C", "A", "S", "E", "N", "B", "I", "T", "R", "M"]
+  },
+  {
+    "id": 4,
+    "word": "RADEAU",
+    "indices": ["Rat", "Dot"],
+    "image_names": ["rat", "dot"],
+    "available_letters": ["T", "A", "N", "R", "E", "O", "D", "U", "P", "I", "A", "S", "L", "C"]
+  },
+  {
+    "id": 5,
+    "word": "PORTEFEUILLE",
+    "indices": ["Porte", "Feuille"],
+    "image_names": ["door", "leaf"],
+    "available_letters": ["S", "E", "L", "P", "I", "T", "U", "O", "E", "A", "F", "L", "R", "E"]
+  },
+  {
+    "id": 6,
+    "word": "BATEAU",
+    "indices": ["Bat", "Eau"],
+    "image_names": ["bat", "water"],
+    "available_letters": ["O", "P", "R", "C", "L", "I", "N", "B", "A", "S", "T", "A", "U", "E"]
+  },
+  {
+    "id": 7,
+    "word": "RESEAU",
+    "indices": ["Raie", "Seau"],
+    "image_names": ["ray", "bucket"],
+    "available_letters": ["C", "O", "L", "P", "R", "I", "E", "M", "N", "U", "T", "S", "A", "E"]
+  },
+  {
+    "id": 8,
+    "word": "POISSON",
+    "indices": ["Poids", "Son"],
+    "image_names": ["weight", "sound"],
+    "available_letters": ["M", "T", "U", "E", "S", "O", "A", "P", "L", "R", "S", "I", "O", "N"]
+  },
+  {
+    "id": 9,
+    "word": "SANTÉ",
+    "indices": ["Cent", "Thé"],
+    "image_names": ["number_100", "tea"],
+    "available_letters": ["B", "O", "F", "É", "T", "I", "S", "N", "M", "L", "A", "C", "U", "E"]
+  },
+  {
+    "id": 10,
+    "word": "CHATEAU FORT",
+    "indices": ["Chat", "T", "O", "Fort"],
+    "image_names": ["cat", "letter_t", "letter_o", "fortress"],
+    "available_letters": ["T", "S", "H", "O", "I", "F", "A", "B", "R", "C", "U", "A", "E", "T"]
+  },
+  {
+    "id": 11,
+    "word": "ORAGE",
+    "indices": ["Eau", "Rage"],
+    "image_names": ["water", "anger"],
+    "available_letters": ["L", "E", "S", "O", "T", "R", "I", "M", "U", "A", "N", "G", "E", "R"]
+  },
+  {
+    "id": 12,
+    "word": "MERCI",
+    "indices": ["Mer", "C"],
+    "image_names": ["sea", "letter_c"],
+    "available_letters": ["T", "R", "I", "A", "M", "S", "O", "C", "U", "E", "L", "R", "N", "E"]
+  },
+  {
+    "id": 13,
+    "word": "PATROUILLE",
+    "indices": ["Pas", "Trou", "Œil"],
+    "image_names": ["footprint", "hole", "eye"],
+    "available_letters": ["N", "S", "L", "E", "P", "I", "M", "C", "A", "T", "R", "L", "U", "O"]
+  },
+  {
+    "id": 14,
+    "word": "DEMAIN",
+    "indices": ["Deux", "Main"],
+    "image_names": ["number_2", "hand"],
+    "available_letters": ["T", "R", "M", "E", "D", "S", "A", "Y", "I", "N", "R", "E", "D", "E"]
+  },
+  {
+    "id": 15,
+    "word": "SAUCISSON",
+    "indices": ["Sot", "6", "Thon"],
+    "image_names": ["fool", "number_6", "tuna"],
+    "available_letters": ["P", "S", "O", "E", "L", "S", "N", "T", "A", "U", "R", "I", "S", "C"]
+  }
+]
